@@ -11,3 +11,39 @@ generator client {
 datasource db {
   provider = "postgresql"
 }
+model Target {
+  id        String     @id @default(uuid())
+  name      String
+  url       String
+  scenarios Scenario[]
+  events    Event[]
+  createdAt DateTime   @default(now())
+}
+
+model Scenario {
+  id         String  @id @default(uuid())
+  targetId   String
+  target     Target  @relation(fields: [targetId], references: [id])
+  duplicates Int     @default(0)
+  delayMs    Int     @default(0)
+  shuffle    Boolean @default(false)
+}
+
+model Event {
+  id         String    @id @default(uuid())
+  targetId   String
+  target     Target    @relation(fields: [targetId], references: [id])
+  payload    Json
+  attempts   Attempt[]
+  receivedAt DateTime  @default(now())
+}
+
+model Attempt {
+  id         String   @id @default(uuid())
+  eventId    String
+  event      Event    @relation(fields: [eventId], references: [id])
+  statusCode Int?
+  error      String?
+  durationMs Int
+  sentAt     DateTime @default(now())
+}
